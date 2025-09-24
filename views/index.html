@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File to PDF Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .upload-form {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px auto 0;
+            display: block;
+        }
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+        .section-title {
+            color: #666;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .dropzone {
+            border: 2px dashed #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px auto;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            max-width: 400px;
+        }
+        .dropzone.dragover {
+            background-color: #e8f5e9;
+            border-color: #2e7d32;
+        }
+        .dropzone .icon {
+            font-size: 32px;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+        .dropzone p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .file-info {
+            display: none;
+            margin-top: 15px;
+            padding: 6px 12px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+            position: relative;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 12px;
+        }
+        .file-info span {
+            display: inline-block;
+            margin: 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+        .reset-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        .reset-btn:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+        .file-info-content {
+            margin-right: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>File to PDF Converter</h1>
+        
+        <!-- Markdown Section -->
+        <div class="section-title">Convert Markdown to PDF</div>
+        <div class="upload-form">
+            <form action="/convert" method="post" enctype="multipart/form-data" id="markdownForm">
+                <div class="dropzone" id="markdownDropzone">
+                    <div class="icon">📄</div>
+                    <p>Drag and drop your Markdown file here</p>
+                    <p>or click anywhere in this area</p>
+                    <input type="file" name="markdown" accept=".md" required style="display: none" id="markdownInput">
+                </div>
+                <div class="file-info" id="markdownFileInfo">
+                    <div class="file-info-content">
+                        <span class="file-name"></span>
+                        <span class="file-size"></span>
+                    </div>
+                    <button type="button" class="reset-btn" title="Clear selection">✕</button>
+                    <button type="submit" class="submit-btn">Convert MD to PDF</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- HTML Section -->
+        <div class="section-title">Convert HTML to PDF</div>
+        <div class="upload-form">
+            <form action="/convert-html" method="post" enctype="multipart/form-data" id="htmlForm">
+                <div class="dropzone" id="htmlDropzone">
+                    <div class="icon">📄</div>
+                    <p>Drag and drop your HTML file here</p>
+                    <p>or click anywhere in this area</p>
+                    <input type="file" name="html" accept=".html,.htm" required style="display: none" id="htmlInput">
+                </div>
+                <div class="file-info" id="htmlFileInfo">
+                    <div class="file-info-content">
+                        <span class="file-name"></span>
+                        <span class="file-size"></span>
+                    </div>
+                    <button type="button" class="reset-btn" title="Clear selection">✕</button>
+                    <button type="submit" class="submit-btn">Convert HTML to PDF</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function initDropzone(dropzoneId, inputId, fileInfoId) {
+            const dropzone = document.getElementById(dropzoneId);
+            const input = document.getElementById(inputId);
+            const fileInfo = document.getElementById(fileInfoId);
+            const resetBtn = fileInfo.querySelector('.reset-btn');
+
+            // Make entire dropzone clickable
+            dropzone.addEventListener('click', () => {
+                input.click();
+            });
+
+            // Reset button functionality
+            resetBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                resetFileSelection();
+            });
+
+            function resetFileSelection() {
+                input.value = '';
+                fileInfo.style.display = 'none';
+                dropzone.style.display = 'block';
+            }
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Highlight dropzone when dragging over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, unhighlight, false);
+            });
+
+            // Handle dropped files
+            dropzone.addEventListener('drop', handleDrop, false);
+
+            // Handle file input change
+            input.addEventListener('change', handleFiles, false);
+
+            function preventDefaults (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            function highlight(e) {
+                dropzone.classList.add('dragover');
+            }
+
+            function unhighlight(e) {
+                dropzone.classList.remove('dragover');
+            }
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                input.files = files;
+                handleFiles();
+            }
+
+            function handleFiles() {
+                const file = input.files[0];
+                if (file) {
+                    const fileNameSpan = fileInfo.querySelector('.file-name');
+                    const fileSizeSpan = fileInfo.querySelector('.file-size');
+                    
+                    fileNameSpan.textContent = `File: ${file.name}`;
+                    fileSizeSpan.textContent = `Size: ${formatFileSize(file.size)}`;
+                    fileInfo.style.display = 'block';
+                }
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        }
+
+        // Initialize both dropzones
+        initDropzone('markdownDropzone', 'markdownInput', 'markdownFileInfo');
+        initDropzone('htmlDropzone', 'htmlInput', 'htmlFileInfo');
+    </script>
+</body>
+</html>

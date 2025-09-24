@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Preview - Markdown to PDF Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .preview-container {
+            background-color: white;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .actions {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+        .download-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .back-btn {
+            background-color: #666;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        #preview-content {
+            padding: 20px;
+        }
+    </style>
+    <script>
+        window.onload = function() {
+            // Get the filename from the URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const file = urlParams.get('file');
+            
+            if (file) {
+                // Load the HTML content into the preview container
+                fetch('/uploads/' + file)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('preview-content').innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error loading preview:', error);
+                        document.getElementById('preview-content').innerHTML = 'Error loading preview';
+                    });
+
+                // Set up the download button
+                document.getElementById('download-btn').onclick = function() {
+                    window.location.href = '/generate-pdf?file=' + file;
+                };
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="actions">
+            <button id="download-btn" class="btn download-btn">Download PDF</button>
+            <a href="/" class="btn back-btn">Upload Another File</a>
+        </div>
+        <div class="preview-container">
+            <div id="preview-content"></div>
+        </div>
+    </div>
+</body>
+</html>
